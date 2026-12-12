@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sorteo · Servicio de Kinesiología</title>
-<meta name="claude:search" content="Ruleta interactiva para sortear dos premios entre los participantes de un taller de kinesiología: lista de participantes editable, ruleta amarilla y negra que gira y anuncia a cada ganador sin repetir.">
+<meta name="claude:search" content="Ruleta interactiva para sortear premios entre los participantes de un taller de kinesiología: lista de participantes editable, ruleta amarilla y negra que gira y anuncia a cada ganador sin repetir.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
@@ -68,8 +68,8 @@ textarea{min-height:300px;resize:vertical;line-height:1.5}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const K='kine-sorteo-v2';
-const nuevo=()=>({gente:['Flavia','Nati','Mayra','Viole','Fati','Graciela','Aaron'],premios:['Picada','Pizzetas'],ganadores:[],paso:'armar'});
+const K='kine-sorteo-v3';
+const nuevo=()=>({gente:['Flavia','Nati','Mayra','Viole','Fati','Graciela','Aaron'],premios:['Picada','Pizzetas','Budín'],ganadores:[],paso:'armar'});
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!Array.isArray(S.gente))S=nuevo();
 const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
