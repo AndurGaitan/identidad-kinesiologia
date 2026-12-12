@@ -68,8 +68,8 @@ textarea{min-height:300px;resize:vertical;line-height:1.5}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const K='kine-sorteo-v1';
-const nuevo=()=>({gente:Array.from({length:8},(_,i)=>'Participante '+(i+1)),premios:['Premio 1','Premio 2'],ganadores:[],paso:'armar'});
+const K='kine-sorteo-v2';
+const nuevo=()=>({gente:['Flavia','Nati','Mayra','Viole','Fati','Graciela','Aaron'],premios:['Picada','Pizzetas'],ganadores:[],paso:'armar'});
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!Array.isArray(S.gente))S=nuevo();
 const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
