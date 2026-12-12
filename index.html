@@ -145,6 +145,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:650;min-height:44px;dis
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:var(--w);padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;max-width:calc(100% - 32px);border:1px solid #444}
 #toast[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){.opt,button{transition:background-color .12s,border-color .12s}}
+a.lnk{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid currentColor;color:inherit;font-weight:650;text-decoration:none}a.lnk.acc{background:var(--y);color:#191919;border-color:var(--y)}
 .timer{background:var(--k);color:var(--w);border-radius:18px;padding:18px 22px;text-align:center}
 .timer output{display:block;font-size:clamp(44px,6vw,72px);font-weight:800;font-stretch:80%;line-height:1;font-variant-numeric:tabular-nums}
 .timer.fin output{color:var(--y)}
@@ -229,7 +230,7 @@ const V={};
 V.portada=()=>{const sigue=S.paso>0;return `<section class="hero"><div><p class="kick">Servicio de Kinesiología · 30 minutos · en parejas</p><h1>Hoy vamos a construir una identidad que nos represente</h1>
  <p class="lead" style="color:#cfc9bd">Tres consignas. Cada pareja charla unos minutos y después lo cuenta en voz alta.</p>
  <h3 style="margin-top:22px">¿Cuántas parejas?</h3><div class="stepper"><button data-a="menosP" aria-label="Una menos">−</button><output>${S.parejas}</output><button data-a="masP" aria-label="Una más">+</button></div>
- <div class="row"><button class="acc big" data-a="ir" data-p="${sigue?S.paso:1}">${sigue?'Seguir donde quedamos':'Empezar'}</button>${sigue?'<button data-a="reset">Empezar de nuevo</button>':''}</div></div>
+ <div class="row"><button class="acc big" data-a="ir" data-p="${sigue?S.paso:1}">${sigue?'Seguir donde quedamos':'Empezar'}</button>${sigue?'<button data-a="reset">Empezar de nuevo</button>':''}<a class="lnk" href="sorteo.html">Sorteo de premios</a></div></div>
  <div class="heroP" aria-hidden="true">${TAB.map(t=>`<div>${sym(t.k)}<span>${t.k} · ${t.t}</span></div>`).join('')}</div></section>`};
 V.consigna=i=>{const a=ACT[i];if(T.k!==a.k){T.k=a.k;T.left=a.min*60;T.run=false}
  return `<div class="consg"><div><p class="sm mut">Consigna ${i+1} de ${ACT.length}</p><p class="cons">${esc(a.q)}</p><p class="talk">Charlen en pareja ≈ ${a.min} minutos</p></div>
@@ -241,6 +242,7 @@ V.cierre=()=>{if(S.cierre==null){S.cierre=resumen();guardar()}
  return `<p class="sm mut">Cierre</p><h1>Lo que nos llevamos</h1><p class="lead">Repasen juntos el resumen y completen lo que acordaron. Hoy no se elige logo: esto es lo que va al diseñador.</p>
  <textarea id="cierre" data-in="cierre" style="min-height:420px;font-size:18px">${esc(S.cierre)}</textarea>
  <div class="row"><button class="acc" data-a="copiar">Copiar</button><button data-a="bajar">Descargar</button><button class="ghost" data-a="regen">Rehacer con lo anotado</button></div>
+ <div class="card" style="display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px"><div><h3>¡Ahora, el sorteo!</h3><p class="sm mut" style="margin:0">Dos premios entre los participantes.</p></div><a class="lnk acc" href="sorteo.html">Ir al sorteo</a></div>
  <div class="nav"><button data-a="ir" data-p="${ACT.length}">Anterior</button><button class="ghost" data-a="reset">Empezar de nuevo</button></div>`};
 
 function header(){const p=S.paso;return `<button class="brand" data-a="ir" data-p="0"><i></i>Nuestra identidad</button>${p?`<nav class="steps">${ACT.map((a,i)=>`<span class="${p===i+1?'on':p>i+1?'done':''}">${i+1} ${esc(a.t)}</span>`).join('')}<span class="${p>ACT.length?'on':''}">Cierre</span></nav>`:''}`}

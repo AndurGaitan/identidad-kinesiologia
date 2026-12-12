@@ -4,6 +4,7 @@ Taller de 30 minutos para co-crear la identidad del Servicio de Kinesiología.
 Tres consignas en parejas (dirección visual, palabras y valores, todas con opciones para elegir), cada una con su puesta en común.
 
 - `index.html`: **versión simple, sin base de datos.** Se proyecta en una sola pantalla. Cada consigna tiene un temporizador; después cada pareja cuenta su respuesta en voz alta y el facilitador la anota (votos para cada opción). Al final arma el resumen para el diseñador, que se puede copiar o descargar. Lo anotado queda guardado en ese navegador.
+- `sorteo.html`: ruleta para sortear los premios entre los participantes; nadie gana dos veces.
 - `celulares.html`: versión en la que cada pareja responde desde su celular (necesita Firebase, ver abajo).
 - `config.js`: conexión con Firebase (para usar varios celulares).
 - `database.rules.json`: reglas de seguridad para pegar en Firebase.

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorteo · Servicio de Kinesiología</title>
+<meta name="claude:search" content="Ruleta interactiva para sortear dos premios entre los participantes de un taller de kinesiología: lista de participantes editable, ruleta amarilla y negra que gira y anuncia a cada ganador sin repetir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--y:#FFD600;--k:#191919;--w:#FAF7F0;--bg:light-dark(#FAF7F0,#121212);--ink:light-dark(#191919,#F3EFE6);--mut:light-dark(#5b5850,#b3ada2);--card:light-dark(#ffffff,#1d1d1d);--line:light-dark(#e2dccf,#363636);--soft:light-dark(#EFE9DB,#2a2926);--f:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--f);overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--k);color:var(--w);display:flex;align-items:center;gap:16px;padding:8px max(3vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;font:800 18px var(--f);text-decoration:none;min-height:44px}
+.brand i{width:22px;height:22px;background:var(--y);border-radius:4px 50% 50% 50%;display:block}
+header .sm{margin-left:auto;color:#cfc9bd}
+main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:clamp(22px,3.4vw,44px) max(3vw,16px) 60px}
+h1{font-size:clamp(34px,5vw,62px);line-height:1.05;margin:0 0 12px;font-weight:800;font-stretch:88%}
+h2{font-size:clamp(22px,2.4vw,30px);margin:0 0 10px;font-weight:750;font-stretch:92%}
+p{margin:0 0 12px}.mut{color:var(--mut)}.sm{font-size:14px}
+button{font:inherit;font-size:17px;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-weight:650}
+button.acc{background:var(--y);color:#191919;border-color:var(--y)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.big{font-size:24px;padding:18px 40px;min-height:68px}
+button.ghost{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+label{display:block;font-weight:650;margin:14px 0 6px}
+input[type=text],textarea{font:inherit;font-size:19px;width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:300px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:10px 12px;flex-wrap:wrap;align-items:center;margin:20px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2vw,24px)}
+/* ruleta */
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.wheelBox{position:relative;width:min(100%,560px);aspect-ratio:1;margin:auto}
+.wheelBox svg.wheel{width:100%;height:100%;display:block;transition:transform 6s cubic-bezier(.1,.65,.08,1);filter:drop-shadow(0 10px 24px rgba(0,0,0,.25))}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:44px;height:52px;z-index:2}
+.hub{position:absolute;inset:0;margin:auto;width:17%;height:17%;border-radius:50%;background:var(--k);border:5px solid var(--y);display:grid;place-items:center;color:var(--y);font-weight:900;font-size:clamp(14px,2.4vw,24px);z-index:1}
+.prize{font-size:15px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:0}
+.now{font-size:clamp(36px,5.4vw,68px);line-height:1.02;font-weight:850;font-stretch:85%;margin:6px 0 18px}
+.win{background:var(--y);color:#191919;border-radius:22px;padding:clamp(18px,3vw,30px);margin:0 0 18px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.win p{margin:0}.win .name{font-size:clamp(40px,6.4vw,84px);line-height:1;font-weight:900;font-stretch:80%;margin:6px 0 0;word-break:break-word}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.list li{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:20px;font-weight:700}
+.list li b{background:var(--k);color:var(--y);border-radius:10px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.list li.done b{background:var(--y);color:#191919}
+.left{font-size:14px;color:var(--mut)}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.conf i{position:absolute;top:-20px;width:10px;height:16px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.wheelBox svg.wheel{transition-duration:1.2s}.conf{display:none}.win{animation:none}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:var(--w);padding:12px 18px;border-radius:12px;font-weight:600;z-index:6}
+#toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><i></i>Nuestra identidad</a><span class="sm">Sorteo</span></header>
+<main id="app"></main>
+<div class="conf" id="conf" aria-hidden="true"></div>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='kine-sorteo-v1';
+const nuevo=()=>({gente:Array.from({length:8},(_,i)=>'Participante '+(i+1)),premios:['Premio 1','Premio 2'],ganadores:[],paso:'armar'});
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!Array.isArray(S.gente))S=nuevo();
+const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const rnd=n=>{const a=new Uint32Array(1);const lim=Math.floor(0xFFFFFFFF/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n};
+let rot=0,girando=false,ultimo=null,vista=null;
+
+const quedan=()=>S.gente.filter(g=>!S.ganadores.some(w=>w.nombre===g));
+const premioActual=()=>S.premios[S.ganadores.length];
+
+function rueda(nombres){const n=nombres.length,seg=360/n,r=250,c=260;
+ const pt=a=>{const t=(a-90)*Math.PI/180;return [(c+r*Math.cos(t)).toFixed(2),(c+r*Math.sin(t)).toFixed(2)]};
+ const fsN=Math.max(12,Math.min(30,600/n));
+ let g='';nombres.forEach((nm,i)=>{const a0=i*seg,a1=(i+1)*seg,[x0,y0]=pt(a0),[x1,y1]=pt(a1),os=i%2===0;
+  const fill=n===1?'#FFD600':os?'#FFD600':'#191919',col=fill==='#FFD600'?'#191919':'#FFD600';
+  g+=n===1?`<circle cx="${c}" cy="${c}" r="${r}" fill="${fill}"/>`:`<path d="M${c} ${c}L${x0} ${y0}A${r} ${r} 0 ${seg>180?1:0} 1 ${x1} ${y1}Z" fill="${fill}" stroke="#191919" stroke-width="2"/>`;
+  const mid=a0+seg/2;const txt=nm.length>16?nm.slice(0,15)+'…':nm;const fs=Math.max(11,Math.min(fsN,180/(txt.length*.56))).toFixed(1);
+  g+=`<text transform="rotate(${mid-90} ${c} ${c})" x="${c+r-20}" y="${c}" fill="${col}" font-family="Archivo,sans-serif" font-weight="800" font-size="${fs}" text-anchor="end" dominant-baseline="middle">${esc(txt)}</text>`});
+ return `<svg class="wheel" id="wheel" viewBox="0 0 520 520" role="img" aria-label="Ruleta con ${n} participantes" style="transform:rotate(${rot}deg)"><circle cx="260" cy="260" r="258" fill="#191919"/>${g}</svg>`}
+
+const V={};
+V.armar=()=>`<h1>Sorteo</h1><p class="mut">Escribí un nombre por renglón (pueden ser números). La ruleta elige al azar y nadie puede ganar dos veces.</p>
+ <div class="two"><div><label for="gente">Participantes (<span id="cuenta">${S.gente.length}</span>)</label><textarea id="gente" spellcheck="false">${esc(S.gente.join('\n'))}</textarea></div>
+ <div>${S.premios.map((p,i)=>`<label for="pr${i}">Premio ${i+1}</label><input type="text" id="pr${i}" data-p="${i}" value="${esc(p)}" placeholder="Qué se sortea">`).join('')}
+ <div class="row" style="margin-top:28px"><button class="acc big" data-a="listo">Ir a la ruleta</button></div></div></div>`;
+V.ruleta=()=>{const q=quedan(),pa=premioActual(),fin=!pa;
+ return `<div class="stage"><div class="wheelBox"><svg class="pointer" viewBox="0 0 44 52" aria-hidden="true"><path d="M22 50 4 8A20 20 0 0 1 40 8Z" fill="#191919" stroke="#FFD600" stroke-width="3"/></svg>${rueda(vista||(q.length?q:['—']))}<div class="hub">${S.ganadores.length+1>S.premios.length?'✓':S.ganadores.length+1}</div></div>
+ <div>${ultimo?`<div class="win"><p class="prize" style="color:#191919">${esc(ultimo.premio)}</p><p class="name">${esc(ultimo.nombre)}</p></div>`:''}
+ ${fin?`<h2>¡Listo! Estos son los ganadores</h2>`:`<p class="prize">Sorteamos</p><p class="now">${esc(pa)}</p><button class="acc big" id="girar" data-a="girar" ${q.length<1?'disabled':''}>¡Girar!</button><p class="left" style="margin-top:12px">${q.length} participantes en la ruleta</p>`}
+ ${S.ganadores.length?`<ul class="list" style="margin-top:22px">${S.premios.map((p,i)=>{const w=S.ganadores[i];return `<li class="${w?'done':''}"><b>${esc(p)}</b>${w?esc(w.nombre):'<span class="mut">por sortear</span>'}</li>`}).join('')}</ul>`:''}
+ <div class="row"><button data-a="editar">Editar participantes</button>${S.ganadores.length?'<button class="ghost" data-a="reiniciar">Sortear de nuevo</button>':''}</div></div></div>`};
+
+function render(){$('#app').innerHTML=V[S.paso]()}
+function confeti(){const c=$('#conf');c.innerHTML='';const cols=['#FFD600','#191919','#FAF7F0','#FFD600'];for(let i=0;i<90;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=cols[i%4];e.style.animationDuration=(2+Math.random()*2.2)+'s';e.style.animationDelay=Math.random()*.6+'s';e.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(e)}setTimeout(()=>c.innerHTML='',5200)}
+function aviso(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>el.hidden=true,3200)}
+
+const A={
+ listo:()=>{const g=[...new Set($('#gente').value.split('\n').map(s=>s.trim()).filter(Boolean))];
+  if(g.length<S.premios.length){aviso(`Hacen falta al menos ${S.premios.length} participantes.`);return}
+  S.gente=g;S.premios=S.premios.map((p,i)=>($('#pr'+i).value.trim()||'Premio '+(i+1)));S.ganadores=S.ganadores.filter(w=>g.includes(w.nombre));S.paso='ruleta';ultimo=null;guardar();render()},
+ editar:()=>{vista=null;S.paso='armar';guardar();render()},
+ reiniciar:()=>{if(confirm('Se borran los ganadores y se vuelve a sortear todo. ¿Seguimos?')){S.ganadores=[];ultimo=null;vista=null;guardar();render()}},
+ girar:()=>{if(girando)return;const q=quedan(),pa=premioActual();if(!q.length||!pa)return;girando=true;
+  if(vista){vista=null;render()}$('#girar').disabled=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const i=rnd(q.length),seg=360/q.length,dentro=(rnd(1000)/1000*.7+.15)*seg,objetivo=i*seg+dentro;
+  const base=rot-((rot%360)+360)%360;rot=base+360*7+((360-objetivo)%360);
+  const w=$('#wheel');w.style.transform=`rotate(${rot}deg)`;
+  const fin=()=>{girando=false;vista=q;ultimo={premio:pa,nombre:q[i]};S.ganadores.push(ultimo);guardar();render();confeti()};
+  let hecho=false;w.addEventListener('transitionend',()=>{if(!hecho){hecho=true;fin()}},{once:true});setTimeout(()=>{if(!hecho){hecho=true;fin()}},6600)}))}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a]()});
+document.addEventListener('input',e=>{if(e.target.id==='gente'){$('#cuenta').textContent=e.target.value.split('\n').filter(s=>s.trim()).length}});
+render();
+}
+</script>
+</body>
+</html>
