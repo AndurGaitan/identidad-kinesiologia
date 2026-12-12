@@ -1,7 +1,7 @@
 # Nuestra identidad, nuestro equipo
 
 Taller de 30 minutos para co-crear la identidad del Servicio de Kinesiología.
-Las parejas responden cuatro consignas y al final se revela todo en una puesta en común proyectable.
+Las parejas responden tres consignas y al final se revela todo en una puesta en común proyectable.
 
 - `index.html`: el taller.
 - `config.js`: conexión con Firebase (para usar varios celulares).

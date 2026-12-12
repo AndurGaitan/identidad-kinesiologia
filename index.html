@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nuestra identidad, nuestro equipo</title>
-<meta name="claude:search" content="Taller rápido de identidad de marca para un equipo de kinesiología: en 30 minutos, parejas responden cuatro consignas desde sus celulares o en un solo dispositivo (tres palabras, valores, dirección visual y cómo queremos ser vistos) y al final se revela todo en una puesta en común proyectable. Estética editorial en amarillo intenso y negro mate.">
+<meta name="claude:search" content="Taller rápido de identidad de marca para un equipo de kinesiología: en 30 minutos, parejas responden tres consignas desde sus celulares o en un solo dispositivo (tres palabras, valores y dirección visual) y al final se revela todo en una puesta en común proyectable. Estética editorial en amarillo intenso y negro mate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..900;1,62..125,300..900&display=swap" rel="stylesheet">
@@ -179,10 +179,9 @@ const CFG=window.KINE_FIREBASE||(MOCK?'mock':null);
 const VALORES=['Compañerismo','Excelencia clínica','Empatía','Innovación','Conocimiento','Responsabilidad','Confianza','Vocación','Compromiso','Profesionalismo','Solidaridad','Aprendizaje'];
 const TAB=[{k:'A',t:'Precisión',s:'Geometría y estructura'},{k:'B',t:'Movimiento',s:'Función y dinamismo'},{k:'C',t:'Ciencia',s:'Rigor y conocimiento'},{k:'D',t:'Pertenencia',s:'Emblema colectivo'},{k:'E',t:'Tipografía',s:'Monograma y letras'},{k:'F',t:'Fluidez',s:'Continuidad y conexión'}];
 const ACT=[
- {k:'palabras',t:'Tres palabras',min:5,q:'Con tres palabras, ¿cómo describirían a nuestro equipo?',charla:'¿Qué palabras se repiten? ¿Cuál apareció una sola vez y vale la pena escuchar?'},
- {k:'valores',t:'Valores',min:5,q:'¿Qué valores nos representan? Elijan hasta tres.',charla:'¿Qué hacemos en un día común que muestre estos valores?'},
- {k:'imagen',t:'Imagen',min:7,q:'¿Qué dirección visual nos representa como equipo?',charla:'¿Qué tienen en común las elegidas? ¿Hay algo que no debería aparecer?'},
- {k:'futuro',t:'En tres años',min:5,q:'En tres años, ¿cómo queremos que otros profesionales describan a nuestro equipo?',charla:'¿Qué ideas se repiten? ¿Qué le llevamos al diseñador?'}];
+ {k:'palabras',t:'Tres palabras',min:6,q:'Con tres palabras, ¿cómo describirían a nuestro equipo?',charla:'¿Qué palabras se repiten? ¿Cuál apareció una sola vez y vale la pena escuchar?'},
+ {k:'valores',t:'Valores',min:6,q:'¿Qué valores nos representan? Elijan hasta tres.',charla:'¿Qué hacemos en un día común que muestre estos valores?'},
+ {k:'imagen',t:'Imagen',min:8,q:'¿Qué dirección visual nos representa como equipo?',charla:'¿Qué tienen en común las elegidas? ¿Hay algo que no debería aparecer?'}];
 
 /* dibujos */
 const dots=(()=>{let c='';for(let i=0;i<5;i++)for(let j=0;j<5;j++)c+=`<circle cx="${18+i*16}" cy="${18+j*16}" r="2.2" fill="currentColor" opacity=".35"/>`;return c})();
@@ -260,15 +259,14 @@ const barras=(a,den)=>a.length?`<ul class="bars">${a.map(([l,c])=>`<li><span>${e
 function palabras(){const m=new Map();valid('palabras').forEach(r=>{const seen=new Set();arr(r.d.palabras).forEach(w=>{const n=norm(w);if(!n)return;if(!m.has(n))m.set(n,{per:0,orig:new Map()});const o=m.get(n);o.orig.set(w,(o.orig.get(w)||0)+1);if(!seen.has(n)){seen.add(n);o.per++}})});
  return [...m.values()].map(o=>({...o,label:[...o.orig].sort((a,b)=>b[1]-a[1])[0][0]})).sort((a,b)=>b.per-a.per||a.label.localeCompare(b.label))}
 function resumen(){
- const P=palabras(),nv=valid('valores'),ni=valid('imagen'),nf=valid('futuro'),np=valid('palabras');const L=[];
+ const P=palabras(),nv=valid('valores'),ni=valid('imagen'),np=valid('palabras');const L=[];
  L.push('PALABRAS QUE NOS DESCRIBEN (cuántas parejas las nombraron)');L.push(P.length?P.slice(0,10).map(o=>`• ${o.label} — ${o.per} de ${np.length}`).join('\n'):'• Sin respuestas');
  L.push('\nVALORES');L.push(contar(nv.map(r=>arr(r.d.valores))).map(([v,c])=>`• ${v} — ${c} de ${nv.length}`).join('\n')||'• Sin respuestas');
  L.push('\nDIRECCIÓN VISUAL (exploratoria, no es un logo)');L.push(contar(ni.map(r=>arr(r.d.dir))).map(([k,c])=>`• ${k} · ${tabN(k)} — ${c} de ${ni.length}`).join('\n')||'• Sin respuestas');
- L.push('\nCÓMO QUEREMOS QUE NOS DESCRIBAN EN TRES AÑOS (textual)');L.push(nf.sort(porId).map(r=>`• “${r.d.texto}”`).join('\n')||'• Sin respuestas');
  const notas=ACT.filter(a=>D.notas&&D.notas[a.k]).map(a=>`${a.t}: ${D.notas[a.k]}`);if(notas.length){L.push('\nNOTAS DE LA PUESTA EN COMÚN');L.push(notas.join('\n'))}
  L.push('\nACORDAMOS\n• \n\nQUEDA PENDIENTE\n• Diseñar propuestas de logo a partir de este resumen.');
  return L.join('\n')}
-const md=()=>`# Nuestra identidad · Servicio de Kinesiología\n\nTaller en parejas · ${D.fecha} · ${D.parejas} parejas · ${D.modo==='ensayo'?'ENSAYO (datos de práctica)':'sesión real'}\n\n> Resumen para el diseñador. Ningún símbolo exploratorio está aprobado. Los textos entre comillas son aportes textuales de las parejas.\n\n${D.cierre??resumen()}\n`;
+const md=()=>`# Nuestra identidad · Servicio de Kinesiología\n\nTaller en parejas · ${D.fecha} · ${D.parejas} parejas · ${D.modo==='ensayo'?'ENSAYO (datos de práctica)':'sesión real'}\n\n> Resumen para el diseñador. Ningún símbolo exploratorio está aprobado.\n\n${D.cierre??resumen()}\n`;
 
 /* simulación (solo ensayo) */
 const POOL={w:['Compromiso','Compañerismo','Empatía','Rigor','Equipo','Vocación','Pasión','Confianza','Estudio','Contención','Unión','Dedicación'],f:['Un equipo sólido que trabaja con evidencia y con calidez.','Referentes en movilización temprana.','El equipo al que todos quieren sumarse.','Confiables, presentes y muy unidos.']};
@@ -278,8 +276,7 @@ const simular=k=>k==='palabras'?{palabras:sample(POOL.w,3)}:k==='valores'?{valor
 const F={
  palabras:{nuevo:()=>({w:['','','']}),desde:d=>({w:[...arr(d.palabras),'','',''].slice(0,3)}),body:d=>`<div class="words">${[0,1,2].map(j=>`<input type="text" id="w${j}" data-in="w" data-j="${j}" maxlength="40" autocomplete="off" aria-label="Palabra ${j+1}" placeholder="Palabra ${j+1}" value="${esc(d.w[j])}">`).join('')}</div>`,ok:d=>d.w.some(x=>x.trim()),datos:d=>{const s=new Set();return {palabras:d.w.map(x=>x.trim()).filter(x=>x&&!s.has(norm(x))&&s.add(norm(x)))}},txt:d=>arr(d.palabras).join(' · ')},
  valores:{nuevo:()=>({v:[]}),desde:d=>({v:arr(d.valores)}),body:d=>`<p class="mut">${d.v.length} de 3 elegidos. Tocá de nuevo para quitar.</p><div class="opts">${VALORES.map(v=>{const on=d.v.includes(v);return `<button class="opt" data-a="tog" data-v="${esc(v)}" aria-pressed="${on}" ${!on&&d.v.length>=3?'disabled':''}>${esc(v)}</button>`}).join('')}</div>`,ok:d=>d.v.length>0,datos:d=>({valores:[...d.v]}),txt:d=>arr(d.valores).join(' · ')},
- imagen:{nuevo:()=>({v:[]}),desde:d=>({v:arr(d.dir)}),body:d=>`<p class="mut">Una, o dos si no se deciden (${d.v.length} de 2).</p><div class="grid" style="--min:140px;margin:16px 0">${TAB.map(t=>{const on=d.v.includes(t.k);return `<button class="opt pick" data-a="tog" data-v="${t.k}" aria-pressed="${on}" ${!on&&d.v.length>=2?'disabled':''}>${sym(t.k)}<b>${t.k} · ${t.t}</b><span>${t.s}</span></button>`}).join('')}</div>`,ok:d=>d.v.length>0,datos:d=>({dir:[...d.v]}),txt:d=>arr(d.dir).map(k=>k+' · '+tabN(k)).join(' y ')},
- futuro:{nuevo:()=>({t:''}),desde:d=>({t:d.texto||''}),body:d=>`<textarea id="fut" data-in="fut" maxlength="300" aria-label="Respuesta" placeholder="Una o dos frases">${esc(d.t)}</textarea>`,ok:d=>!!d.t.trim(),datos:d=>({texto:d.t.trim()}),txt:d=>d.texto}};
+ imagen:{nuevo:()=>({v:[]}),desde:d=>({v:arr(d.dir)}),body:d=>`<p class="mut">Una, o dos si no se deciden (${d.v.length} de 2).</p><div class="grid" style="--min:140px;margin:16px 0">${TAB.map(t=>{const on=d.v.includes(t.k);return `<button class="opt pick" data-a="tog" data-v="${t.k}" aria-pressed="${on}" ${!on&&d.v.length>=2?'disabled':''}>${sym(t.k)}<b>${t.k} · ${t.t}</b><span>${t.s}</span></button>`}).join('')}</div>`,ok:d=>d.v.length>0,datos:d=>({dir:[...d.v]}),txt:d=>arr(d.dir).map(k=>k+' · '+tabN(k)).join(' y ')}};
 const MAXT={valores:3,imagen:2};
 
 /* ---------- vistas ---------- */
@@ -303,9 +300,9 @@ const cardSala=()=>{const cl=D.claims||{};const con=Object.keys(cl).map(k=>+k.sl
  <p class="sm"><b>Conectadas:</b> ${con.length?con.map(n=>'Pareja '+n).join(', '):'ninguna todavía'}</p>
  <div class="row" style="margin:10px 0 0"><button data-a="verQR">Mostrar QR grande</button><button data-a="copiarLink">Copiar link</button></div></div>`};
 V.agenda=()=>{const sig=ACT.find(a=>!cerrada(a.k));
- return `<p class="sm mut">Agenda del facilitador</p><h1>30 minutos, cuatro consignas</h1>${D.modo==='ensayo'?'<p class="warn">Modo ensayo: datos de práctica.</p>':''}
+ return `<p class="sm mut">Agenda del facilitador</p><h1>30 minutos, tres consignas</h1>${D.modo==='ensayo'?'<p class="warn">Modo ensayo: datos de práctica.</p>':''}
  <div class="two"><ol class="agenda">${ACT.map((a,i)=>`<li class="${sig===a?'cur':''}"><span class="min">${a.min}′</span><div><b>${i+1}. ${a.t}</b><br><span class="sm mut">${resps(a.k).length} de ${D.parejas} parejas${cerrada(a.k)?' · lista':''}</span></div><button class="${sig===a?'acc':''}" data-a="cons" data-k="${a.k}">${cerrada(a.k)?'Ver':resps(a.k).length?'Seguir':'Empezar'}</button></li>`).join('')}
- <li class="${sig?'':'cur'}"><span class="min">8′</span><div><b>Puesta en común</b><br><span class="sm mut">Se revela todo junto al final</span></div><button class="${sig?'':'acc'}" data-a="comun">Abrir</button></li></ol>
+ <li class="${sig?'':'cur'}"><span class="min">10′</span><div><b>Puesta en común</b><br><span class="sm mut">Se revela todo junto al final</span></div><button class="${sig?'':'acc'}" data-a="comun">Abrir</button></li></ol>
  <div>${ROL==='fac'?cardSala():`<div class="card"><h3>Cómo funciona</h3><ol style="padding-left:1.2em;margin:0"><li>Se proyecta la consigna y las parejas la charlan.</li><li>Cada pareja carga su respuesta en este dispositivo.</li><li>Al final se revela todo junto.</li></ol></div>`}
  <div class="card" style="margin-top:16px"><h3>Datos</h3><p class="sm mut">${ROL==='fac'?'Las respuestas se guardan en la base de datos de la sala.':guardadoOK?'Se guarda en este navegador.':'No se puede guardar en este navegador.'} Al terminar, descargá el respaldo.</p><div class="row" style="margin:10px 0 0"><button data-a="expJson">Respaldo</button>${ROL==='local'?'<button data-a="importar">Importar</button>':''}<button class="ghost" data-a="salir">${ROL==='fac'?'Terminar sala':'Empezar de nuevo'}</button></div></div></div></div>`};
 const vivo=k=>{const r=(D.resp&&D.resp[k])||{};const n=resps(k).length;
@@ -315,7 +312,7 @@ V.cons=()=>{const a=ACT.find(x=>x.k===UI.k);const i=ACT.indexOf(a);const c=cerra
  let acc;
  if(ROL==='fac')acc=c?fin:`<button class="acc big" data-a="terminar">Cerrar consigna y seguir</button>${D.modo==='ensayo'?'<button data-a="simular">Simular parejas que faltan</button>':''}`;
  else acc=c?fin:`<button class="acc big" data-a="relevo">Cargar respuestas (${n} de ${D.parejas})</button>`;
- return `<div class="consg"><div><p class="sm mut">Consigna ${i+1} de 4 · ≈ ${a.min} min</p><p class="cons">${esc(a.q)}</p><p class="talk">${ROL==='fac'?'Charlen en pareja y respondan desde el celular.':'Charlen en pareja unos minutos y después carguen la respuesta.'}</p></div>${ROL==='fac'&&!c?`<div class="qr" style="width:160px">${qrSVG(linkSala())}</div>`:''}</div>
+ return `<div class="consg"><div><p class="sm mut">Consigna ${i+1} de ${ACT.length} · ≈ ${a.min} min</p><p class="cons">${esc(a.q)}</p><p class="talk">${ROL==='fac'?'Charlen en pareja y respondan desde el celular.':'Charlen en pareja unos minutos y después carguen la respuesta.'}</p></div>${ROL==='fac'&&!c?`<div class="qr" style="width:160px">${qrSVG(linkSala())}</div>`:''}</div>
  ${ROL==='fac'?`<div id="vivo">${vivo(a.k)}</div>`:''}
  ${a.k==='imagen'?`<div class="grid" style="--min:250px;margin-top:22px">${TAB.map(tablero).join('')}</div>`:''}
  <div class="row">${acc}<button class="ghost" data-a="agenda">Agenda</button></div>`};
@@ -330,8 +327,7 @@ V.listo=()=>`<div class="neu"><h1>¡Listo!</h1><p class="lead">Su respuesta qued
 const COMUN={
  palabras:()=>{const P=palabras(),max=P[0]?.per||1;const n=valid('palabras').length;return `<div class="cloud">${P.map(o=>`<span class="${o.per===max&&max>1?'top':''}" style="font-size:${Math.round(20+34*o.per/max)}px">${esc(o.label)}</span>`).join('')||'<span>Sin respuestas</span>'}</div>${P.some(o=>o.per>1)?`<p class="mut">Nombradas por más de una pareja: ${P.filter(o=>o.per>1).map(o=>`<b>${esc(o.label)}</b> (${o.per} de ${n})`).join(', ')}.</p>`:''}`},
  valores:()=>{const v=valid('valores');return barras(contar(v.map(r=>arr(r.d.valores))),v.length)},
- imagen:()=>{const v=valid('imagen');const c=contar(v.map(r=>arr(r.d.dir)));const max=c[0]?.[1]||0;return c.length?`<div class="rank">${c.map(([k,n])=>`<div class="card ${n===max?'top':''}">${sym(k)}<b>${esc(k)} · ${esc(tabN(k))}</b><span class="n">${n} de ${v.length}</span><span class="sm">parejas</span></div>`).join('')}</div><p class="sm mut">Son direcciones exploratorias: orientan al diseñador, no son logos.</p>`:'<p class="mut">Sin respuestas.</p>'},
- futuro:()=>`<div class="quotes">${valid('futuro').sort(porId).map(r=>`<blockquote>“${esc(r.d.texto)}”</blockquote>`).join('')||'<p class="mut">Sin respuestas.</p>'}</div>`};
+ imagen:()=>{const v=valid('imagen');const c=contar(v.map(r=>arr(r.d.dir)));const max=c[0]?.[1]||0;return c.length?`<div class="rank">${c.map(([k,n])=>`<div class="card ${n===max?'top':''}">${sym(k)}<b>${esc(k)} · ${esc(tabN(k))}</b><span class="n">${n} de ${v.length}</span><span class="sm">parejas</span></div>`).join('')}</div><p class="sm mut">Son direcciones exploratorias: orientan al diseñador, no son logos.</p>`:'<p class="mut">Sin respuestas.</p>'}};
 V.comun=()=>{const i=UI.i;
  if(i>=ACT.length){const txt=D.cierre??resumen();
   return `<p class="sm mut">Puesta en común · cierre</p><h1>Lo que nos llevamos</h1><p class="lead">Repasen juntos el resumen y completen lo que acordaron. Hoy no se elige logo: esto es lo que va al diseñador.</p>
@@ -339,7 +335,7 @@ V.comun=()=>{const i=UI.i;
   <div class="row"><button class="acc" data-a="expMd">Descargar resumen</button><button data-a="expJson">Respaldo de la sesión</button><button class="ghost" data-a="regen">Rehacer resumen con los datos</button></div>
   <div class="nav"><button data-a="ci" data-d="-1">Anterior</button><button class="ghost" data-a="agenda">Agenda</button></div>`}
  const a=ACT[i];
- return `<p class="sm mut">Puesta en común · ${i+1} de 4 · ${esc(linea(a.k))}</p><h1>${esc(a.q)}</h1>${COMUN[a.k]()}
+ return `<p class="sm mut">Puesta en común · ${i+1} de ${ACT.length} · ${esc(linea(a.k))}</p><h1>${esc(a.q)}</h1>${COMUN[a.k]()}
  <p class="q">${esc(a.charla)}</p><details ${D.notas&&D.notas[a.k]?'open':''}><summary>Notas de la conversación</summary><textarea data-in="nota" data-k="${a.k}" aria-label="Notas">${esc((D.notas&&D.notas[a.k])||'')}</textarea></details>
  <div class="nav"><button data-a="ci" data-d="-1" ${i===0?'disabled':''}>Anterior</button><button class="acc" data-a="ci" data-d="1">${i===3?'Cerrar: lo que nos llevamos':'Siguiente'}</button></div>`};
 /* celular de una pareja */
@@ -428,7 +424,6 @@ async function registrar(pasa){if(UI.enviando||!UI.draft)return;const k=UI.k;
  catch(e){}finally{UI.enviando=false}}
 const IN={
  w:t=>{UI.draft.w[+t.dataset.j]=t.value;$('#env').disabled=!F.palabras.ok(UI.draft)},
- fut:t=>{UI.draft.t=t.value;$('#env').disabled=!F.futuro.ok(UI.draft)},
  ens:t=>{UI.ensayo=t.checked},
  nota:t=>{const k=t.dataset.k,v=t.value;luego('n'+k,()=>put('notas/'+k,v))},
  cierre:t=>{const v=t.value;luego('cierre',()=>put('cierre',v))}};
