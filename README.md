@@ -1,14 +1,15 @@
 # Nuestra identidad, nuestro equipo
 
 Taller de 30 minutos para co-crear la identidad del Servicio de Kinesiología.
-Las parejas responden tres consignas y al final se revela todo en una puesta en común proyectable.
+Tres consignas en parejas (tres palabras, valores y dirección visual), cada una con su puesta en común.
 
-- `index.html`: el taller.
+- `index.html`: **versión simple, sin base de datos.** Se proyecta en una sola pantalla. Cada consigna tiene un temporizador; después cada pareja cuenta su respuesta en voz alta y el facilitador la anota (palabras por pareja, votos de valores y de dirección visual). Al final arma el resumen para el diseñador, que se puede copiar o descargar. Lo anotado queda guardado en ese navegador.
+- `celulares.html`: versión en la que cada pareja responde desde su celular (necesita Firebase, ver abajo).
 - `config.js`: conexión con Firebase (para usar varios celulares).
 - `database.rules.json`: reglas de seguridad para pegar en Firebase.
 - `version-completa.html`: versión extendida de 45–60 minutos, en un solo dispositivo, con módulo de elección del logo.
 
-## Dos formas de usarlo
+## Versión con celulares (`celulares.html`)
 
 **Varios celulares (con Firebase).** El facilitador abre la página en la computadora del proyector y toca *Crear sala para celulares*. Aparece un QR y un código. Cada pareja lo escanea, elige su número y responde desde su celular. La pantalla grande muestra cuántas parejas respondieron, sin mostrar las respuestas hasta la puesta en común.
 
@@ -38,6 +39,6 @@ Al terminar el taller, en la agenda está **Terminar sala → Borrar del servido
 
 ## Probar sin Firebase
 
-Agregá `?mock` a la dirección (por ejemplo `index.html?mock`) para simular la sala en varias pestañas del mismo navegador.
+Agregá `?mock` a la dirección (por ejemplo `celulares.html?mock`) para simular la sala en varias pestañas del mismo navegador.
 
 Los símbolos de los tableros son exploratorios: ninguno es un logo aprobado.
