@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "salas": {
+      "$sala": {
+        ".read": "$sala.matches(/^[A-Z0-9]{6}$/)",
+        ".write": "$sala.matches(/^[A-Z0-9]{6}$/)",
+        ".validate": "newData.hasChild('creada')"
+      }
+    }
+  }
+}
