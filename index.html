@@ -170,13 +170,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const fecha=(d=new Date())=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.;:!?¡¿"'()]/g,'').replace(/\s+/g,' ').trim();
-const K='kine-simple-v1';
+const K='kine-simple-v2';
+const PALABRAS=['Unido','Cercano','Comprometido','Dinámico','Confiable','Humano','Actualizado','Riguroso','Solidario','Resolutivo','Apasionado','Contenedor'];
 const VALORES=['Compañerismo','Excelencia clínica','Empatía','Innovación','Conocimiento','Responsabilidad','Confianza','Vocación','Compromiso','Profesionalismo','Solidaridad','Aprendizaje'];
 const TAB=[{k:'A',t:'Precisión',s:'Geometría y estructura'},{k:'B',t:'Movimiento',s:'Función y dinamismo'},{k:'C',t:'Ciencia',s:'Rigor y conocimiento'},{k:'D',t:'Pertenencia',s:'Emblema colectivo'},{k:'E',t:'Tipografía',s:'Monograma y letras'},{k:'F',t:'Fluidez',s:'Continuidad y conexión'}];
 const ACT=[
- {k:'palabras',t:'Tres palabras',min:4,q:'Con tres palabras, ¿cómo describirían a nuestro equipo?',como:'Cada pareja dice sus tres palabras en voz alta y las anotamos.',charla:'¿Qué palabras se repiten? ¿Cuál apareció una sola vez y vale la pena escuchar?'},
- {k:'valores',t:'Valores',min:4,q:'¿Qué valores nos representan? Elijan hasta tres.',como:'Cada pareja dice sus valores. Tocá cada uno para sumarle un voto.',charla:'¿Qué hacemos en un día común que muestre estos valores?'},
- {k:'imagen',t:'Imagen',min:5,q:'¿Qué dirección visual nos representa como equipo?',como:'Cada pareja dice su favorita (o dos). Tocá + para sumarle un voto.',charla:'¿Qué tienen en común las elegidas? ¿Hay algo que no debería aparecer?'}];
+ {k:'imagen',t:'Imagen',min:5,q:'¿Qué dirección visual nos representa como equipo?',como:'Cada pareja dice su favorita (o dos). Tocá para sumarle un voto.',charla:'¿Qué tienen en común las elegidas? ¿Hay algo que no debería aparecer?'},
+ {k:'palabras',t:'Palabras',min:4,q:'¿Qué palabras describen a nuestro equipo? Elijan tres.',como:'Cada pareja dice sus tres palabras. Tocá cada una para sumarle un voto.',charla:'¿Cuáles se repiten? ¿Hay alguna que eligió una sola pareja y vale la pena escuchar?'},
+ {k:'valores',t:'Valores',min:4,q:'¿Qué valores nos representan? Elijan hasta tres.',como:'Cada pareja dice sus valores. Tocá cada uno para sumarle un voto.',charla:'¿Qué hacemos en un día común que muestre estos valores?'}];
 
 /* dibujos */
 const dots=(()=>{let c='';for(let i=0;i<5;i++)for(let j=0;j<5;j++)c+=`<circle cx="${18+i*16}" cy="${18+j*16}" r="2.2" fill="currentColor" opacity=".35"/>`;return c})();
@@ -195,7 +196,7 @@ const ambo=k=>`<svg viewBox="0 0 160 120" role="img" aria-label="Simulación en 
 const tablero=t=>`<article class="board"><header><span class="lt">${t.k}</span><div><h3 style="margin:0">${t.t}</h3><p class="sm mut">${t.s}</p></div></header><div class="bsym">${sym(t.k)}</div>${TIPO[t.k]}<div class="bapp">${ambo(t.k)}<span class="sm mut">Así se vería en el ambo</span></div><p class="mut expl">Exploratorio · no es un logo</p></article>`;
 
 /* estado */
-const nuevo=n=>({app:'kine-simple',v:1,fecha:fecha(),parejas:n||4,paso:0,pal:{},val:{},otros:[],img:{},notas:{},cierre:null});
+const nuevo=n=>({app:'kine-simple',v:2,fecha:fecha(),parejas:n||4,paso:0,pal:{},otrosP:[],val:{},otros:[],img:{},notas:{},cierre:null});
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||S.app!=='kine-simple')S=nuevo();
 const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
@@ -208,25 +209,21 @@ function pintarT(){const o=$('#tm');if(!o)return;o.textContent=fmt(T.left);o.par
 setInterval(()=>{if(!T.run)return;T.left=Math.max(0,T.left-1);if(T.left===0){T.run=false;aviso('¡Tiempo! Pasamos a la puesta en común.')}pintarT()},1000);
 
 /* palabras */
-function palabras(){const m=new Map();for(let n=1;n<=S.parejas;n++){const seen=new Set();String(S.pal[n]||'').split(/[,\n]+/).map(w=>w.trim()).filter(Boolean).forEach(w=>{const k=norm(w);if(!k||seen.has(k))return;seen.add(k);if(!m.has(k))m.set(k,{label:w,c:0});m.get(k).c++})}
- return [...m.values()].sort((a,b)=>b.c-a.c||a.label.localeCompare(b.label))}
-const nube=()=>{const P=palabras();if(!P.length)return '<p class="mut">Las palabras aparecen acá a medida que las anotás.</p>';const max=P[0].c;
- return `<div class="cloud">${P.map(o=>`<span class="${o.c>1?'top':''}" style="font-size:${Math.round(22+(o.c/max)*30)}px">${esc(o.label)}${o.c>1?` <small>×${o.c}</small>`:''}</span>`).join('')}</div>`};
-
 /* resumen */
-function resumen(){const L=[];const P=palabras();
- L.push('PALABRAS QUE NOS DESCRIBEN (cuántas parejas las dijeron)');L.push(P.length?P.map(o=>`• ${o.label} — ${o.c}`).join('\n'):'• Sin anotar');
+function resumen(){const L=[];
+ L.push('DIRECCIÓN VISUAL (exploratoria, no es un logo)');L.push(arr(S.img).map(([k,c])=>`• ${k} · ${tabN(k)} — ${c}`).join('\n')||'• Sin anotar');
+ L.push('\nPALABRAS QUE NOS DESCRIBEN (votos)');L.push(arr(S.pal).map(([v,c])=>`• ${v} — ${c}`).join('\n')||'• Sin anotar');
  L.push('\nVALORES (votos)');L.push(arr(S.val).map(([v,c])=>`• ${v} — ${c}`).join('\n')||'• Sin anotar');
- L.push('\nDIRECCIÓN VISUAL (exploratoria, no es un logo)');L.push(arr(S.img).map(([k,c])=>`• ${k} · ${tabN(k)} — ${c}`).join('\n')||'• Sin anotar');
  const notas=ACT.filter(a=>(S.notas[a.k]||'').trim()).map(a=>`${a.t}: ${S.notas[a.k].trim()}`);if(notas.length){L.push('\nNOTAS DE LA PUESTA EN COMÚN');L.push(notas.join('\n'))}
  L.push('\nACORDAMOS\n• \n\nQUEDA PENDIENTE\n• Diseñar propuestas de logo a partir de este resumen.');return L.join('\n')}
 const md=()=>`# Nuestra identidad · Servicio de Kinesiología\n\nTaller en parejas · ${S.fecha} · ${S.parejas} parejas\n\n> Resumen para el diseñador. Ningún símbolo exploratorio está aprobado.\n\n${S.cierre??resumen()}\n`;
 
 /* vistas */
 const cnt=(g,v,label,c)=>`<div class="cnt"><button class="opt" data-a="mas" data-g="${g}" data-v="${esc(v)}">${label}<b data-c="${g}:${esc(v)}">${c||''}</b></button><button class="menos" data-a="menos" data-g="${g}" data-v="${esc(v)}" aria-label="Quitar un voto a ${esc(v)}">−</button></div>`;
+const lista=(g,base,ok,ph)=>`<div class="opts">${[...base,...S[ok]].map(v=>cnt(g,v,esc(v),S[g][v])).join('')}</div><div class="row" style="margin-top:6px"><input type="text" id="otro" data-g="${g}" data-ok="${ok}" placeholder="${ph}" style="max-width:320px" autocomplete="off"><button data-a="otro">Agregar</button></div>`;
 const AREA={
- palabras:()=>`<div class="two"><div class="words">${Array.from({length:S.parejas},(_,i)=>`<label for="p${i+1}">Pareja ${i+1}</label><input type="text" id="p${i+1}" data-in="pal" data-n="${i+1}" value="${esc(S.pal[i+1]||'')}" placeholder="palabra, palabra, palabra" autocomplete="off">`).join('')}</div><div id="nube">${nube()}</div></div>`,
- valores:()=>`<div class="opts">${[...VALORES,...S.otros].map(v=>cnt('val',v,esc(v),S.val[v])).join('')}</div><div class="row" style="margin-top:6px"><input type="text" id="otro" placeholder="Otro valor" style="max-width:320px" autocomplete="off"><button data-a="otro">Agregar</button></div>`,
+ palabras:()=>lista('pal',PALABRAS,'otrosP','Otra palabra'),
+ valores:()=>lista('val',VALORES,'otros','Otro valor'),
  imagen:()=>`<div class="grid" style="--min:250px">${TAB.map(t=>`<div>${tablero(t)}<div class="votos">${cnt('img',t.k,`Votos ${t.k}`,S.img[t.k])}</div></div>`).join('')}</div>`};
 const V={};
 V.portada=()=>{const sigue=S.paso>0;return `<section class="hero"><div><p class="kick">Servicio de Kinesiología · 30 minutos · en parejas</p><h1>Hoy vamos a construir una identidad que nos represente</h1>
@@ -257,14 +254,13 @@ const A={
  tPlay:()=>{if(T.left===0){T.left=ACT.find(a=>a.k===T.k).min*60}else T.run=!T.run;pintarT()},
  tMas:()=>{T.left+=60;pintarT()},
  mas:d=>votar(d,1),menos:d=>votar(d,-1),
- otro:()=>{const i=$('#otro');const v=i.value.trim();if(!v)return;const ya=[...VALORES,...S.otros].find(x=>norm(x)===norm(v));const k=ya||v;if(!ya)S.otros.push(v);S.val[k]=(S.val[k]||0)+1;guardar();render();$('#otro').focus()},
+ otro:()=>{const i=$('#otro');let v=i.value.trim();if(!v)return;v=v[0].toUpperCase()+v.slice(1);const g=i.dataset.g,ok=i.dataset.ok,base=g==='val'?VALORES:PALABRAS;const ya=[...base,...S[ok]].find(x=>norm(x)===norm(v));const k=ya||v;if(!ya)S[ok].push(v);S[g][k]=(S[g][k]||0)+1;guardar();render();$('#otro').focus()},
  copiar:async()=>{try{await navigator.clipboard.writeText(md());aviso('Resumen copiado.')}catch(e){$('#cierre').select();aviso('Seleccioná y copiá con Ctrl+C.')}},
  bajar:()=>{const u=URL.createObjectURL(new Blob([md()],{type:'text/markdown'}));const a=document.createElement('a');a.href=u;a.download=`identidad-kinesiologia-${S.fecha.split('/').reverse().join('-')}.md`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);aviso('Resumen descargado.')},
  regen:()=>{if(confirm('Se reemplaza el resumen por uno nuevo con lo anotado. Se pierden los cambios escritos. ¿Seguimos?')){S.cierre=resumen();guardar();render()}},
  reset:()=>{if(confirm('Se borra todo lo anotado en este dispositivo. ¿Empezamos de nuevo?')){S=nuevo(S.parejas);T.k=null;guardar();render()}}};
-function votar(d,n){const o=d.g==='val'?S.val:S.img;o[d.v]=Math.max(0,(o[d.v]||0)+n);guardar();const b=document.querySelector(`[data-c="${d.g}:${CSS.escape(d.v)}"]`);if(b)b.textContent=o[d.v]||''}
+function votar(d,n){const o=S[d.g];o[d.v]=Math.max(0,(o[d.v]||0)+n);guardar();const b=document.querySelector(`[data-c="${d.g}:${CSS.escape(d.v)}"]`);if(b)b.textContent=o[d.v]||''}
 const IN={
- pal:t=>{S.pal[t.dataset.n]=t.value;guardar();$('#nube').innerHTML=nube()},
  nota:t=>{S.notas[t.dataset.k]=t.value;guardar()},
  cierre:t=>{S.cierre=t.value;guardar()}};
 let tA=0;function aviso(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tA);tA=setTimeout(()=>el.hidden=true,3500)}
